@@ -587,7 +587,7 @@
     .toast .ms { color: var(--chiffon); font-size: 20px; }
     .toast a { color: var(--violet); background: var(--chiffon); font-weight: 600; font-size: .82rem; padding: 6px 12px; border-radius: 10px; white-space: nowrap; }
     /* rotating status pill */
-    #statusPill { transition: width .45s cubic-bezier(.2,.8,.2,1); overflow: hidden; white-space: nowrap; }
+    #statusPill { white-space: nowrap; }
     .status-txt { display: inline-block; font-variant-numeric: tabular-nums; }
     #statusPill .dot { flex-shrink: 0; }
     .status-txt .sc { color: var(--muted); opacity: .75; }
@@ -1174,42 +1174,6 @@
       const start = () => { if (build() === false) return; if (!started) { started = true; requestAnimationFrame(frame); } };
       if ('ResizeObserver' in window) new ResizeObserver(() => { if (!started) start(); }).observe(cv);
       if (MAP.complete) start(); else { MAP.onload = start; MAP.onerror = start; }
-    })();
-
-    // ----- Status pill: rotates through messages, each one decoding from running digits -----
-    (function () {
-      const pill = document.getElementById('statusPill'), el = document.getElementById('statusTxt');
-      if (!pill || !el) return;
-      const MSG = ['Open to internships & new-grad roles'];
-      const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-      let i = 0;
-      const esc = c => c === '&' ? '&amp;' : c === '<' ? '&lt;' : c;
-      function fit(text) {          // animate the pill width to the new text
-        const probe = pill.cloneNode(true); probe.removeAttribute('id');
-        probe.querySelector('.status-txt').removeAttribute('id'); probe.querySelector('.status-txt').textContent = text;
-        probe.style.cssText = 'position:absolute;visibility:hidden;width:auto;left:-9999px;top:0';
-        pill.parentNode.appendChild(probe); const w = probe.getBoundingClientRect().width; probe.remove();
-        pill.style.width = Math.ceil(w) + 'px';
-      }
-      function decode(text) {
-        fit(text);
-        if (reduce) { el.textContent = text; return; }
-        const t0 = performance.now(), dur = 900;
-        (function step(now) {
-          const p = Math.min(1, (now - t0) / dur), done = Math.floor(p * text.length);
-          let html = '';
-          for (let k = 0; k < text.length; k++) {
-            const c = text[k];
-            if (k < done || c === ' ') html += esc(c);
-            else html += '<span class="sc">' + ((Math.random() * 10) | 0) + '</span>';
-          }
-          el.innerHTML = html;
-          if (p < 1) requestAnimationFrame(step); else el.textContent = text;
-        })(t0);
-      }
-      requestAnimationFrame(() => fit(MSG[0]));
-      if (MSG.length > 1) setInterval(() => { if (document.hidden) return; i = (i + 1) % MSG.length; decode(MSG[i]); }, 3400);
-      addEventListener('resize', () => fit(MSG[i]));
     })();
 
     // ----- Number goldfish: swims across the top of the hero, wraps around the screen, tail waving -----
