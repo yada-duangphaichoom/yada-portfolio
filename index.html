@@ -1108,6 +1108,9 @@
         dpr = Math.min(devicePixelRatio || 1, 2);
         const r = cv.getBoundingClientRect();
         if (r.width < 4 || r.height < 4) { W = W || 0; H = H || 0; return false; }   // hidden or not laid out yet: try again later
+        // same size as before (e.g. the phone's address bar showing/hiding while scrolling): keep the flower as it is
+        if (parts.length && Math.abs(r.width - W) < 1 && Math.abs(r.height - H) < 1) return true;
+        const assembled = parts.length > 0;   // only the very first build flies in from scattered digits
         W = r.width; H = r.height;
         cv.width = W * dpr; cv.height = H * dpr;
         cell = Math.max(4.6, W / 125); const cols = Math.ceil(W / cell), rows = Math.ceil(H / cell);
@@ -1125,7 +1128,7 @@
           const dk = 1 - px[(i + j * cols) * 4] / 255; if (dk < 0.09) continue;
           if (dk < 0.16) continue;
           const tx = (i + 0.5) * cell, ty = (j + 0.5) * cell, lav = px[(i + j * cols) * 4 + 1] > 140 && dk < 0.55;
-          parts.push({ tx, ty, x: reduce ? tx : rnd(0, W), y: reduce ? ty : rnd(0, H), vx: 0, vy: 0, dk, lav,
+          parts.push({ tx, ty, x: (reduce || assembled) ? tx : rnd(0, W), y: (reduce || assembled) ? ty : rnd(0, H), vx: 0, vy: 0, dk, lav,
             lv: dk < 0.32 ? 0 : dk < 0.52 ? 1 : dk < 0.74 ? 2 : 3, h: Math.max(0, 1 - ty / H), ph: rnd(0, 6.28), d: rnd(0, 1100),
             ch: (Math.random() * 10) | 0, nx: rnd(0, 1.5), ra: rnd(0.6, 2.2), rs: rnd(1, 2.6) });
         }
